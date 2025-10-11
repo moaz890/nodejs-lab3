@@ -1,12 +1,22 @@
 const router = require("express").Router();
-const { deleteUserById, getUsers, createUser, getUserById, updateUserById } = require("../controllers/user");
-const User = require("../models/user");
+const { deleteUserById, getUsers, getUserById, updateUserById, login, signUp, uploadProfilePicture } = require("../controllers/user");
+const auth = require("../middlewares/auth");
+const upload = require("../middlewares/upload");
+const validator = require("../middlewares/validator");
+const restrict = require("../middlewares/restrict");
+const { logInSchema, signUpSchema } = require("../utils/schemas");
 
-router.get("/", getUsers);
+
+
+router.post("/login", validator(logInSchema), login);
+
+router.post("/signup", validator(signUpSchema), signUp);
+
+router.post("/upload-profile-picture", auth, upload.single("file"), uploadProfilePicture);
+
+router.get("/", auth, restrict(['user', 'admin']), getUsers);
 
 router.get("/:id", getUserById);
-
-router.post("/", createUser);
 
 router.put("/:id", updateUserById);
 
